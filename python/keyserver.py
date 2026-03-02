@@ -36,9 +36,16 @@ class keyserver(object):
     def hook_signals(self):
         """Hooks POSIX signals to correct callbacks, call only from the main thread!"""
         import signal as posixsignal
-        posixsignal.signal(posixsignal.SIGTERM, self.quit)
-        posixsignal.signal(posixsignal.SIGQUIT, self.quit)
-        posixsignal.signal(posixsignal.SIGHUP, self.reload)
+        posixsignal.signal(posixsignal.SIGTERM, self._on_termquit)
+        posixsignal.signal(posixsignal.SIGQUIT, self._on_termquit)
+        posixsignal.signal(posixsignal.SIGHUP, self._on_hup)
+
+    def _on_termquit(self, signum, frame):
+        # schedule shutdown on the IOLoop thread
+        self.mainloop.add_callback_from_signal(self.quit)
+
+    def _on_hup(self, signum, frame):
+        self.mainloop.add_callback_from_signal(self.reload)
 
     def reload(self, *args):
         if self.sqlite_connection:
