@@ -37,10 +37,10 @@ class gpiopin(object):
             self._fh.write(b'0')
 
     def get(self):
+        # Returns the logical level (raw level XOR inverted). The previous version
+        # returned the complement, which made 'inverted' mean the opposite of set().
         self._fh.seek(0)
-        if int(self._fh.read())^self._inverted:
-            return 0
-        return 1
+        return int(self._fh.read()) ^ self._inverted
 
 RGBTABLE = {
     'R': [200, 0, 0],

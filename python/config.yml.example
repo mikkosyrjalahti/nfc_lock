@@ -4,16 +4,25 @@ gatekeeper_socket: "tcp://127.0.0.1:7071"
 relay:
     pin: 4 # BCM channel, not raspi header pin (this is the UPiS advanced relay pin)
     time: 5.0 # Seconds
-leds:
+leds: # APA102 LED string
+    datapin: 20 # BCM channel (verify against deployed config.yml; usergpio test labels these the other way)
+    clkpin: 21
+    n: 7 # Number of LEDs in the string
     heartbeat:
-        pin: 18 # BCM channel, not raspi heade pin
         time: [ 0.1, 0.2, 0.1, 4.0 ] # Seconds: on-time, off-time, on-time, off-time (and loop)
     ok:
-        pin: 23
         time: 2.0 # Seconds (on-time)
     error:
-        pin: 24
         time: 2.0
+# MANUAL / SERVICE_GUIDE: keep-open switch. Remove this section to disable the feature.
+keep_open:
+    pin: 22 # BCM channel: 22 = B1 input, 23 = B2 input
+    max_time: 7200 # Seconds; door locks after this even if the switch is still ON
+    debounce: 0.2 # Seconds the input must be stable
+    poll_interval: 0.05 # Seconds
+    inverted: false # Set true for a normally-closed switch contact
+    led: 3 # LED position (1 = first) used for the open indication; the other LEDs stay off
+    led_color: "G" # usergpio.RGBTABLE key, e.g. "g" for dimmer green
 log: # Used to define CouchDB server and database used with the python bindings
     server: "http://user:pass@127.0.0.1:5984/"
     db: "foblog"
