@@ -1,6 +1,24 @@
 import os
 import time
 import struct
+import glob
+
+
+def _bcm_gpio_base():
+    """Sysfs number of BCM GPIO 0. Kernels >= 6.6 number the SoC pins from 512, older ones from 0."""
+    for chip in glob.glob("/sys/class/gpio/gpiochip*"):
+        try:
+            with open(f"{chip}/label") as f:
+                if f.read().strip().startswith("pinctrl-bcm"):
+                    with open(f"{chip}/base") as b:
+                        return int(b.read())
+        except OSError:
+            pass
+    return 0
+
+
+GPIO_BASE = _bcm_gpio_base()
+
 
 class gpiopin(object):
     _filename = None
@@ -11,6 +29,7 @@ class gpiopin(object):
 
     def __init__(self, pinnumber, dir="in", inverted=False):
         iodir = "/sys/class/gpio"
+        pinnumber = pinnumber + GPIO_BASE  # callers use BCM numbers
         self._filename = f"{iodir}/gpio{pinnumber}"
         #Export pin if not there
         if not os.path.isfile(f"{iodir}/gpio{pinnumber}/direction"):
